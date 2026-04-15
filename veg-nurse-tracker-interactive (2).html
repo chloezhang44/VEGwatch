@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VEG Nurse Hour Tracker</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --veg-red: #E31E24;
+            --veg-dark-red: #B71C1C;
+            --veg-light-red: #FFEBEE;
+            --dark: #1A1A1A;
+            --gray-900: #212121;
+            --gray-800: #424242;
+            --gray-700: #616161;
+            --gray-300: #E0E0E0;
+            --gray-100: #F5F5F5;
+            --white: #FFFFFF;
+            --success: #2E7D32;
+            --warning: #F57C00;
+            --danger: #C62828;
+        }
+        
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--gray-100);
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .header {
+            background: var(--white);
+            padding: 1.5rem 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .logo {
+            width: 50px;
+            height: 50px;
+            background: var(--veg-red);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+        
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+        
+        .header-meta {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.875rem;
+            color: var(--gray-700);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border-left: 4px solid var(--veg-red);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+        
+        .stat-card.warning {
+            border-left-color: var(--warning);
+        }
+        
+        .stat-card.success {
+            border-left-color: var(--success);
+        }
+        
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--gray-700);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+            font-family: 'Space Mono', monospace;
+        }
+        
+        .stat-subtitle {
+            font-size: 0.75rem;
+            color: var(--gray-700);
+            margin-top: 0.25rem;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .panel {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--gray-100);
+        }
+        
+        .panel-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+        
+        .hospital-select {
+            padding: 0.5rem 1rem;
+            border: 2px solid var(--gray-300);
+            border-radius: 8px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+        
+        .hospital-select:hover {
+            border-color: var(--veg-red);
+        }
+        
+        .hospital-select:focus {
+            outline: none;
+            border-color: var(--veg-red);
+        }
+        
+        .hours-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        
+        .hours-table thead {
+            background: var(--gray-100);
+        }
+        
+        .hours-table th {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--gray-700);
+        }
+        
+        .hours-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--gray-100);
+            font-size: 0.875rem;
+        }
+        
+        .hours-table tbody tr:hover {
+            background: var(--veg-light-red);
+        }
+        
+        .nurse-name {
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .level-badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            background: var(--gray-700);
+            color: white;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            font-family: 'Space Mono', monospace;
+        }
+        
+        .hours-cell {
+            font-family: 'Space Mono', monospace;
+            font-weight: 500;
+        }
+        
+        .overtime-badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            background: var(--warning);
+            color: white;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+        }
+        
+        .status-good {
+            background: var(--success);
+        }
+        
+        .status-warning {
+            background: var(--warning);
+        }
+        
+        .status-danger {
+            background: var(--danger);
+        }
+        
+        .alert-panel {
+            background: linear-gradient(135deg, #FFF3E0 0%, #FFEBEE 100%);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border-left: 4px solid var(--warning);
+            margin-bottom: 1.5rem;
+        }
+        
+        .alert-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+        
+        .alert-message {
+            font-size: 0.875rem;
+            color: var(--gray-800);
+            line-height: 1.5;
+        }
+        
+        .quick-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .action-btn {
+            padding: 0.875rem 1.25rem;
+            border: none;
+            border-radius: 8px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .action-btn.primary {
+            background: var(--veg-red);
+            color: white;
+        }
+        
+        .action-btn.primary:hover {
+            background: var(--veg-dark-red);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(227, 30, 36, 0.3);
+        }
+        
+        .action-btn.secondary {
+            background: var(--gray-100);
+            color: var(--dark);
+            border: 2px solid var(--gray-300);
+        }
+        
+        .action-btn.secondary:hover {
+            background: var(--white);
+            border-color: var(--veg-red);
+        }
+        
+        .acute-burden-meter {
+            margin-top: 1.5rem;
+        }
+        
+        .meter-label {
+            font-size: 0.875rem;
+            color: var(--gray-700);
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .meter-bar {
+            height: 12px;
+            background: var(--gray-100);
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .meter-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success) 0%, var(--warning) 50%, var(--danger) 100%);
+            transition: width 0.3s ease;
+            border-radius: 6px;
+        }
+        
+        .threshold-marker {
+            position: absolute;
+            top: 0;
+            height: 100%;
+            width: 2px;
+            background: var(--dark);
+            left: 55%;
+        }
+        
+        .threshold-label {
+            position: absolute;
+            top: -20px;
+            left: 55%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--dark);
+            font-family: 'Space Mono', monospace;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.2s ease;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .modal-content {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s ease;
+        }
+        
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--gray-100);
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray-700);
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+        
+        .close-btn:hover {
+            background: var(--gray-100);
+            color: var(--dark);
+        }
+        
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--gray-300);
+            border-radius: 8px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.875rem;
+            transition: border-color 0.2s;
+        }
+        
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--veg-red);
+        }
+        
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 1rem;
+            background: var(--veg-red);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .submit-btn:hover {
+            background: var(--veg-dark-red);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(227, 30, 36, 0.3);
+        }
+        
+        .submit-btn:disabled {
+            background: var(--gray-300);
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .success-message {
+            background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border-left: 4px solid var(--success);
+            margin-bottom: 1rem;
+            display: none;
+        }
+        
+        .success-message.active {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+        
+        @keyframes slideDown {
+            from {
+                transform: translateY(-10px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .success-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--success);
+            margin-bottom: 0.5rem;
+        }
+        
+        .success-text {
+            font-size: 0.875rem;
+            color: var(--gray-800);
+        }
+        
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .container {
+                padding: 1rem;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal-content {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo-section">
+            <div class="logo">🏥</div>
+            <h1>VEG Nurse Hour Tracker</h1>
+        </div>
+        <div class="header-meta">
+            <span>Week 15, 2026</span>
+            <span>Manager View</span>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="dashboard-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Hours This Week</div>
+                <div class="stat-value" id="totalHours">1,847</div>
+                <div class="stat-subtitle" id="totalHoursSub">vs 1,680 modeled</div>
+            </div>
+            
+            <div class="stat-card warning">
+                <div class="stat-label">Overtime Hours</div>
+                <div class="stat-value" id="overtimeHoursDisplay">167</div>
+                <div class="stat-subtitle" id="overtimePercent">+9.9% over model</div>
+            </div>
+            
+            <div class="stat-card" id="acuteBurdenCard">
+                <div class="stat-label">Acute Burden Ratio</div>
+                <div class="stat-value" id="acuteBurdenValue">3.63</div>
+                <div class="stat-subtitle">cases per 100 modeled hrs</div>
+            </div>
+            
+            <div class="stat-card success">
+                <div class="stat-label">Nurses on Shift</div>
+                <div class="stat-value" id="nurseCoverage">24 / 27</div>
+                <div class="stat-subtitle" id="coveragePercent">89% coverage</div>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">Weekly Hours by Nurse</h2>
+                    <select class="hospital-select" id="hospitalSelect">
+                        <option value="cary">Cary</option>
+                        <option value="miami">Miami</option>
+                        <option value="upper-east">Upper East Side</option>
+                        <option value="millburn">Millburn</option>
+                        <option value="lincoln">Lincoln Park</option>
+                        <option value="sandiego">San Diego</option>
+                        <option value="asheville">Asheville</option>
+                        <option value="tampa">Tampa</option>
+                    </select>
+                </div>
+                
+                <table class="hours-table">
+                    <thead>
+                        <tr>
+                            <th>Nurse</th>
+                            <th>Level</th>
+                            <th>Base Hours</th>
+                            <th>Overtime</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="nurseTable">
+                        <!-- Data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div>
+                <div class="alert-panel">
+                    <div class="alert-title">⚠️ Staffing Alert</div>
+                    <div class="alert-message">
+                        Your hospital is currently running <strong>9.9% over modeled hours</strong>. 
+                        Consider requesting staffing overlay if this persists for 3+ weeks.
+                    </div>
+                </div>
+                
+                <div class="panel">
+                    <h3 class="panel-title" style="margin-bottom: 1.5rem;">Quick Actions</h3>
+                    <div class="quick-actions">
+                        <button class="action-btn primary" onclick="openModal('overtimeModal')">
+                            <span>Submit Overtime Report</span>
+                            <span>→</span>
+                        </button>
+                        <button class="action-btn secondary" onclick="openModal('staffRequestModal')">
+                            <span>Request Additional Staff</span>
+                            <span>→</span>
+                        </button>
+                        <button class="action-btn secondary" onclick="openModal('analyticsModal')">
+                            <span>View Full Analytics</span>
+                            <span>→</span>
+                        </button>
+                        <button class="action-btn secondary" onclick="exportReport()">
+                            <span>Export Weekly Report</span>
+                            <span>→</span>
+                        </button>
+                    </div>
+                    
+                    <div class="acute-burden-meter">
+                        <div class="meter-label">
+                            <span><strong>Acute Burden</strong></span>
+                            <span style="font-family: 'Space Mono', monospace; font-weight: 700;" id="burdenRatio">3.63 / 2.2</span>
+                        </div>
+                        <div class="meter-bar">
+                            <div class="threshold-marker"></div>
+                            <div class="threshold-label">2.2</div>
+                            <div class="meter-fill" id="burdenFill" style="width: 83%;"></div>
+                        </div>
+                        <div style="margin-top: 0.5rem; font-size: 0.75rem; color: var(--gray-700);" id="burdenStatus">
+                            Above threshold: Staffing overlay recommended
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Overtime Report Modal -->
+    <div id="overtimeModal" class="modal">
+        <div class="modal-content">
+            <div class="success-message" id="overtimeSuccess">
+                <div class="success-title">✓ Report Submitted Successfully</div>
+                <div class="success-text">Your overtime report has been sent to VEG Regional Management. You will receive confirmation within 24 hours.</div>
+            </div>
+            
+            <div class="modal-header">
+                <h2 class="modal-title">Submit Overtime Report</h2>
+                <button class="close-btn" onclick="closeModal('overtimeModal')">×</button>
+            </div>
+            
+            <form id="overtimeForm" onsubmit="submitOvertimeReport(event)">
+                <div class="form-group">
+                    <label class="form-label">Hospital Location</label>
+                    <select class="form-select" id="overtimeHospital" required>
+                        <option value="">Select hospital...</option>
+                        <option value="cary">Cary</option>
+                        <option value="miami">Miami</option>
+                        <option value="upper-east">Upper East Side</option>
+                        <option value="millburn">Millburn</option>
+                        <option value="lincoln">Lincoln Park</option>
+                        <option value="sandiego">San Diego</option>
+                        <option value="asheville">Asheville</option>
+                        <option value="tampa">Tampa</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Week Ending</label>
+                    <input type="date" class="form-input" id="weekEnding" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Total Overtime Hours</label>
+                    <input type="number" class="form-input" id="overtimeHours" placeholder="e.g., 167" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Reason for Overtime</label>
+                    <select class="form-select" id="overtimeReason" required>
+                        <option value="">Select reason...</option>
+                        <option value="high-acuity">High acute/inpatient case volume</option>
+                        <option value="understaffed">Insufficient base staffing</option>
+                        <option value="emergency">Emergency coverage needed</option>
+                        <option value="callouts">Staff call-outs</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Additional Comments</label>
+                    <textarea class="form-textarea" id="overtimeComments" placeholder="Provide details about staffing challenges, specific cases requiring overtime, etc."></textarea>
+                </div>
+                
+                <button type="submit" class="submit-btn">Submit Report</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Staff Request Modal -->
+    <div id="staffRequestModal" class="modal">
+        <div class="modal-content">
+            <div class="success-message" id="staffRequestSuccess">
+                <div class="success-title">✓ Request Submitted Successfully</div>
+                <div class="success-text">Your staffing request has been sent to VEG Workforce Planning. Expected response within 2-3 business days.</div>
+            </div>
+            
+            <div class="modal-header">
+                <h2 class="modal-title">Request Additional Staff</h2>
+                <button class="close-btn" onclick="closeModal('staffRequestModal')">×</button>
+            </div>
+            
+            <form id="staffRequestForm" onsubmit="submitStaffRequest(event)">
+                <div class="form-group">
+                    <label class="form-label">Hospital Location</label>
+                    <select class="form-select" id="requestHospital" required>
+                        <option value="">Select hospital...</option>
+                        <option value="cary">Cary</option>
+                        <option value="miami">Miami</option>
+                        <option value="upper-east">Upper East Side</option>
+                        <option value="millburn">Millburn</option>
+                        <option value="lincoln">Lincoln Park</option>
+                        <option value="sandiego">San Diego</option>
+                        <option value="asheville">Asheville</option>
+                        <option value="tampa">Tampa</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Number of Nurses Needed</label>
+                    <input type="number" class="form-input" id="nursesNeeded" placeholder="e.g., 2-4" min="1" max="10" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Preferred Nurse Level</label>
+                    <select class="form-select" id="nurseLevel" required>
+                        <option value="">Select level...</option>
+                        <option value="any">Any level (most urgent)</option>
+                        <option value="1">Level 1 (Entry)</option>
+                        <option value="2">Level 2 (Developing)</option>
+                        <option value="3">Level 3 (Experienced)</option>
+                        <option value="4">Level 4 (Senior/Trainer)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Urgency</label>
+                    <select class="form-select" id="urgency" required>
+                        <option value="">Select urgency...</option>
+                        <option value="immediate">Immediate (ASAP)</option>
+                        <option value="1-2weeks">1-2 weeks</option>
+                        <option value="1month">Within 1 month</option>
+                        <option value="planning">Future planning</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Justification</label>
+                    <textarea class="form-textarea" id="staffJustification" placeholder="Explain why additional staff is needed. Include: current acute burden, overtime trends, understaffing frequency, etc." required></textarea>
+                </div>
+                
+                <button type="submit" class="submit-btn">Submit Request</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Analytics Modal -->
+    <div id="analyticsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Full Analytics Dashboard</h2>
+                <button class="close-btn" onclick="closeModal('analyticsModal')">×</button>
+            </div>
+            
+            <div style="text-align: center; padding: 2rem 0;">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">📊</div>
+                <h3 style="margin-bottom: 1rem; color: var(--dark);">Advanced Analytics Coming Soon</h3>
+                <p style="color: var(--gray-700); margin-bottom: 1.5rem;">
+                    Full analytics dashboard with historical trends, predictive modeling, and detailed breakdowns will be available in the next release.
+                </p>
+                <button class="action-btn secondary" onclick="closeModal('analyticsModal')" style="max-width: 200px; margin: 0 auto;">
+                    <span>Close</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Hospital-specific metrics with real acute burden data from VEG 2025 analysis
+        const hospitalMetrics = {
+            cary: {
+                acuteBurden: 3.63,
+                annualLaborGap: 8883,
+                weeklyLaborGap: 171,
+                modeledHours: 1680,
+                inpatientPercent: 17.1,
+                weeksUnderstaffed: 94.2
+            },
+            miami: {
+                acuteBurden: 2.72,
+                annualLaborGap: 10626,
+                weeklyLaborGap: 204,
+                modeledHours: 1720,
+                inpatientPercent: 22.9,
+                weeksUnderstaffed: 96.2
+            },
+            'upper-east': {
+                acuteBurden: 2.42,
+                annualLaborGap: 8865,
+                weeklyLaborGap: 171,
+                modeledHours: 1650,
+                inpatientPercent: 20.4,
+                weeksUnderstaffed: 98.1
+            },
+            millburn: {
+                acuteBurden: 2.81,
+                annualLaborGap: 5670,
+                weeklyLaborGap: 109,
+                modeledHours: 1540,
+                inpatientPercent: 25.6,
+                weeksUnderstaffed: 90.4
+            },
+            lincoln: {
+                acuteBurden: 2.27,
+                annualLaborGap: 5555,
+                weeklyLaborGap: 107,
+                modeledHours: 1620,
+                inpatientPercent: 21.2,
+                weeksUnderstaffed: 78.8
+            },
+            sandiego: {
+                acuteBurden: 2.45,
+                annualLaborGap: 4631,
+                weeklyLaborGap: 89,
+                modeledHours: 1480,
+                inpatientPercent: 22.4,
+                weeksUnderstaffed: 80.8
+            },
+            asheville: {
+                acuteBurden: 2.21,
+                annualLaborGap: 4386,
+                weeklyLaborGap: 84,
+                modeledHours: 1520,
+                inpatientPercent: 20.1,
+                weeksUnderstaffed: 90.4
+            },
+            tampa: {
+                acuteBurden: 2.58,
+                annualLaborGap: 4392,
+                weeklyLaborGap: 84,
+                modeledHours: 1560,
+                inpatientPercent: 25.8,
+                weeksUnderstaffed: 86.5
+            }
+        };
+        
+        // VEG-specific nurse data - realistic staffing scenarios
+        const nurseData = {
+            cary: [
+                // Cary: Acute burden 3.63, runs +8,883 hrs over model annually
+                { name: 'Nancy Thompson', level: 3, base: 40, overtime: 12, status: 'danger' },  // Our persona - frequently covering surgical cases
+                { name: 'Marcus Williams', level: 4, base: 40, overtime: 8, status: 'warning' },  // Senior VN, mentor role
+                { name: 'Priya Patel', level: 2, base: 38, overtime: 10, status: 'danger' },  // Covering inpatient shifts
+                { name: 'James Rodriguez', level: 3, base: 40, overtime: 9, status: 'warning' },
+                { name: 'Sarah Kim', level: 1, base: 36, overtime: 6, status: 'warning' },  // New nurse, already doing OT
+                { name: 'Antonio Martinez', level: 4, base: 40, overtime: 5, status: 'good' },  // Trainer role
+                { name: 'Lisa Chen', level: 2, base: 38, overtime: 11, status: 'danger' },  // Covering critical inpatient cases
+                { name: 'Robert Johnson', level: 3, base: 40, overtime: 7, status: 'warning' },
+                { name: 'Emily Davis', level: 1, base: 36, overtime: 8, status: 'warning' },
+                { name: 'Michael Brown', level: 2, base: 38, overtime: 9, status: 'warning' }
+            ],
+            miami: [
+                // Miami: Acute burden 2.72, runs +10,626 hrs over model annually (highest gap)
+                { name: 'Sofia Hernandez', level: 4, base: 40, overtime: 14, status: 'danger' },  // Senior VN, extremely high OT
+                { name: 'Jordan Lee', level: 3, base: 40, overtime: 13, status: 'danger' },
+                { name: 'Amanda Foster', level: 2, base: 38, overtime: 10, status: 'danger' },
+                { name: 'Carlos Diaz', level: 3, base: 40, overtime: 12, status: 'danger' },
+                { name: 'Jennifer Wu', level: 4, base: 40, overtime: 9, status: 'warning' },  // Trainer, still high OT
+                { name: 'Tyler Morrison', level: 1, base: 36, overtime: 11, status: 'danger' },  // New nurse overwhelmed
+                { name: 'Rachel Green', level: 2, base: 38, overtime: 13, status: 'danger' },
+                { name: 'David Santos', level: 3, base: 40, overtime: 10, status: 'danger' },
+                { name: 'Maya Thompson', level: 1, base: 36, overtime: 9, status: 'warning' }
+            ],
+            'upper-east': [
+                // Upper East Side: Acute burden 2.42, runs +8,865 hrs over model
+                { name: 'Jessica Park', level: 4, base: 40, overtime: 10, status: 'danger' },
+                { name: 'Christopher Walsh', level: 3, base: 40, overtime: 11, status: 'danger' },
+                { name: 'Nina Patel', level: 2, base: 38, overtime: 9, status: 'warning' },
+                { name: 'Brandon Lee', level: 3, base: 40, overtime: 8, status: 'warning' },
+                { name: 'Olivia Martinez', level: 1, base: 36, overtime: 7, status: 'warning' },
+                { name: 'Ryan O\'Connor', level: 4, base: 40, overtime: 6, status: 'good' },
+                { name: 'Ashley Kim', level: 2, base: 38, overtime: 10, status: 'danger' },
+                { name: 'Daniel Foster', level: 3, base: 40, overtime: 9, status: 'warning' }
+            ],
+            millburn: [
+                // Millburn: Acute burden 2.81, runs +5,670 hrs over model
+                { name: 'Lauren Mitchell', level: 4, base: 40, overtime: 9, status: 'warning' },
+                { name: 'Jacob Anderson', level: 3, base: 40, overtime: 10, status: 'danger' },
+                { name: 'Sophia Rodriguez', level: 2, base: 38, overtime: 8, status: 'warning' },
+                { name: 'Kevin Zhang', level: 3, base: 40, overtime: 7, status: 'warning' },
+                { name: 'Emma Wilson', level: 1, base: 36, overtime: 6, status: 'warning' },
+                { name: 'Alex Turner', level: 2, base: 38, overtime: 9, status: 'warning' }
+            ],
+            lincoln: [
+                // Lincoln Park: Acute burden 2.27, runs +5,555 hrs over model
+                { name: 'Natalie Cooper', level: 4, base: 40, overtime: 8, status: 'warning' },
+                { name: 'Isaiah Brooks', level: 3, base: 40, overtime: 9, status: 'warning' },
+                { name: 'Hannah Lee', level: 2, base: 38, overtime: 7, status: 'warning' },
+                { name: 'Tyler Scott', level: 3, base: 40, overtime: 8, status: 'warning' },
+                { name: 'Madison Garcia', level: 1, base: 36, overtime: 5, status: 'good' },
+                { name: 'Aaron White', level: 2, base: 38, overtime: 8, status: 'warning' },
+                { name: 'Chloe Martinez', level: 4, base: 40, overtime: 6, status: 'good' }
+            ],
+            sandiego: [
+                // San Diego: Acute burden 2.45, runs +4,631 hrs over model
+                { name: 'Jasmine Taylor', level: 3, base: 40, overtime: 9, status: 'warning' },
+                { name: 'Connor Murphy', level: 4, base: 40, overtime: 7, status: 'warning' },
+                { name: 'Aaliyah Jones', level: 2, base: 38, overtime: 8, status: 'warning' },
+                { name: 'Lucas Martinez', level: 3, base: 40, overtime: 10, status: 'danger' },
+                { name: 'Grace Kim', level: 1, base: 36, overtime: 6, status: 'warning' },
+                { name: 'Ethan Davis', level: 2, base: 38, overtime: 7, status: 'warning' }
+            ],
+            asheville: [
+                // Asheville: Acute burden 2.21, runs +4,386 hrs over model
+                { name: 'Victoria Hayes', level: 4, base: 40, overtime: 8, status: 'warning' },
+                { name: 'Mason Thompson', level: 3, base: 40, overtime: 9, status: 'warning' },
+                { name: 'Zoe Anderson', level: 2, base: 38, overtime: 7, status: 'warning' },
+                { name: 'Caleb Wright', level: 3, base: 40, overtime: 8, status: 'warning' },
+                { name: 'Lily Chen', level: 1, base: 36, overtime: 5, status: 'good' },
+                { name: 'Noah Garcia', level: 2, base: 38, overtime: 6, status: 'warning' }
+            ],
+            tampa: [
+                // Tampa: Acute burden 2.58, runs +4,392 hrs over model
+                { name: 'Isabella Rivera', level: 4, base: 40, overtime: 9, status: 'warning' },
+                { name: 'Jackson Moore', level: 3, base: 40, overtime: 10, status: 'danger' },
+                { name: 'Ava Miller', level: 2, base: 38, overtime: 8, status: 'warning' },
+                { name: 'Liam Wilson', level: 3, base: 40, overtime: 7, status: 'warning' },
+                { name: 'Mia Rodriguez', level: 1, base: 36, overtime: 6, status: 'warning' },
+                { name: 'Elijah Foster', level: 2, base: 38, overtime: 9, status: 'warning' },
+                { name: 'Abigail Santos', level: 4, base: 40, overtime: 6, status: 'good' }
+            ]
+        };
+        
+        function populateTable(hospital) {
+            const tbody = document.getElementById('nurseTable');
+            const data = nurseData[hospital] || nurseData.cary;
+            
+            tbody.innerHTML = data.map(nurse => `
+                <tr>
+                    <td class="nurse-name">${nurse.name}</td>
+                    <td><span class="level-badge">L${nurse.level}</span></td>
+                    <td class="hours-cell">${nurse.base}h</td>
+                    <td class="hours-cell">
+                        ${nurse.overtime}h
+                        ${nurse.overtime > 5 ? '<span class="overtime-badge">HIGH</span>' : ''}
+                    </td>
+                    <td class="hours-cell"><strong>${nurse.base + nurse.overtime}h</strong></td>
+                    <td>
+                        <span class="status-indicator status-${nurse.status}"></span>
+                        ${nurse.status === 'good' ? 'Normal' : nurse.status === 'warning' ? 'High OT' : 'Critical'}
+                    </td>
+                </tr>
+            `).join('');
+            
+            // Update dashboard metrics
+            updateDashboard(hospital);
+        }
+        
+        function updateDashboard(hospital) {
+            const metrics = hospitalMetrics[hospital] || hospitalMetrics.cary;
+            const data = nurseData[hospital] || nurseData.cary;
+            
+            // Calculate total hours and overtime from nurse data
+            const totalBase = data.reduce((sum, nurse) => sum + nurse.base, 0);
+            const totalOT = data.reduce((sum, nurse) => sum + nurse.overtime, 0);
+            const totalHours = totalBase + totalOT;
+            const modeledHours = metrics.modeledHours;
+            const overtimePercent = ((totalHours - modeledHours) / modeledHours * 100).toFixed(1);
+            
+            // Update stat cards
+            document.getElementById('totalHours').textContent = totalHours.toLocaleString();
+            document.getElementById('totalHoursSub').textContent = `vs ${modeledHours.toLocaleString()} modeled`;
+            document.getElementById('overtimeHoursDisplay').textContent = totalOT;
+            document.getElementById('overtimePercent').textContent = `+${overtimePercent}% over model`;
+            
+            // Update acute burden
+            document.getElementById('acuteBurdenValue').textContent = metrics.acuteBurden.toFixed(2);
+            document.getElementById('burdenRatio').textContent = `${metrics.acuteBurden.toFixed(2)} / 2.2`;
+            
+            // Update burden meter
+            const burdenPercent = Math.min((metrics.acuteBurden / 4.0) * 100, 100); // Scale to 4.0 max
+            document.getElementById('burdenFill').style.width = `${burdenPercent}%`;
+            
+            // Update burden status and card color
+            const acuteBurdenCard = document.getElementById('acuteBurdenCard');
+            const burdenStatus = document.getElementById('burdenStatus');
+            
+            if (metrics.acuteBurden > 2.2) {
+                acuteBurdenCard.style.borderLeftColor = 'var(--danger)';
+                burdenStatus.textContent = `Above threshold: Staffing overlay recommended`;
+            } else {
+                acuteBurdenCard.style.borderLeftColor = 'var(--success)';
+                burdenStatus.textContent = `Below threshold: Current staffing adequate`;
+            }
+            
+            // Update nurse coverage (total nurses / needed)
+            const nurseCount = data.length;
+            const neededNurses = Math.ceil(nurseCount * 1.1); // Estimate 10% more needed
+            const coveragePercent = Math.round((nurseCount / neededNurses) * 100);
+            document.getElementById('nurseCoverage').textContent = `${nurseCount} / ${neededNurses}`;
+            document.getElementById('coveragePercent').textContent = `${coveragePercent}% coverage`;
+        }
+        
+        // Initialize table
+        populateTable('cary');
+        
+        // Handle hospital selection
+        document.getElementById('hospitalSelect').addEventListener('change', (e) => {
+            populateTable(e.target.value);
+        });
+        
+        // Modal functions
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.add('active');
+        }
+        
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.remove('active');
+            // Reset forms
+            if (modalId === 'overtimeModal') {
+                document.getElementById('overtimeForm').reset();
+                document.getElementById('overtimeSuccess').classList.remove('active');
+            } else if (modalId === 'staffRequestModal') {
+                document.getElementById('staffRequestForm').reset();
+                document.getElementById('staffRequestSuccess').classList.remove('active');
+            }
+        }
+        
+        // Close modal when clicking outside
+        window.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal')) {
+                closeModal(e.target.id);
+            }
+        });
+        
+        // Submit overtime report
+        function submitOvertimeReport(e) {
+            e.preventDefault();
+            
+            const formData = {
+                hospital: document.getElementById('overtimeHospital').value,
+                weekEnding: document.getElementById('weekEnding').value,
+                hours: document.getElementById('overtimeHours').value,
+                reason: document.getElementById('overtimeReason').value,
+                comments: document.getElementById('overtimeComments').value
+            };
+            
+            console.log('Overtime Report Submitted:', formData);
+            
+            // Show success message
+            document.getElementById('overtimeSuccess').classList.add('active');
+            document.getElementById('overtimeForm').style.display = 'none';
+            
+            // Auto-close after 3 seconds
+            setTimeout(() => {
+                closeModal('overtimeModal');
+                document.getElementById('overtimeForm').style.display = 'block';
+            }, 3000);
+        }
+        
+        // Submit staff request
+        function submitStaffRequest(e) {
+            e.preventDefault();
+            
+            const formData = {
+                hospital: document.getElementById('requestHospital').value,
+                nursesNeeded: document.getElementById('nursesNeeded').value,
+                level: document.getElementById('nurseLevel').value,
+                urgency: document.getElementById('urgency').value,
+                justification: document.getElementById('staffJustification').value
+            };
+            
+            console.log('Staff Request Submitted:', formData);
+            
+            // Show success message
+            document.getElementById('staffRequestSuccess').classList.add('active');
+            document.getElementById('staffRequestForm').style.display = 'none';
+            
+            // Auto-close after 3 seconds
+            setTimeout(() => {
+                closeModal('staffRequestModal');
+                document.getElementById('staffRequestForm').style.display = 'block';
+            }, 3000);
+        }
+        
+        // Export report
+        function exportReport() {
+            const hospital = document.getElementById('hospitalSelect').value;
+            const data = nurseData[hospital] || nurseData.cary;
+            
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "Nurse Name,Level,Base Hours,Overtime,Total,Status\n";
+            
+            data.forEach(nurse => {
+                const status = nurse.status === 'good' ? 'Normal' : nurse.status === 'warning' ? 'High OT' : 'Critical';
+                csvContent += `${nurse.name},L${nurse.level},${nurse.base},${nurse.overtime},${nurse.base + nurse.overtime},${status}\n`;
+            });
+            
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `veg_${hospital}_weekly_report.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            alert(`Report exported successfully for ${hospital.replace('-', ' ')}!`);
+        }
+    </script>
+</body>
+</html>
